@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { useAuth } from '../auth/AuthContext';
 import { useData } from '../data/DataContext';
 import { RootStackParams } from './types';
-import PlaceholderScreen from '../screens/PlaceholderScreen';
+import MyReservationsScreen from '../screens/MyReservationsScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import EquipmentListScreen from '../screens/EquipmentListScreen';
 import EquipmentDetailScreen from '../screens/EquipmentDetailScreen';
@@ -36,9 +36,7 @@ function BorrowerTabs() {
   return (
     <Tab.Navigator screenOptions={screenOptions}>
       <Tab.Screen name="Equipment" component={EquipmentListScreen} options={{ tabBarIcon: tabIcon('grid-outline') }} />
-      <Tab.Screen name="My reservations" options={{ tabBarIcon: tabIcon('calendar-outline') }}>
-        {() => <PlaceholderScreen title="My Reservations" note="Coming soon." />}
-      </Tab.Screen>
+      <Tab.Screen name="My reservations" component={MyReservationsScreen} options={{ tabBarIcon: tabIcon('calendar-outline') }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarIcon: tabIcon('person-outline') }} />
     </Tab.Navigator>
   );
@@ -63,9 +61,7 @@ function StaffTabs() {
         component={RequestsScreen}
         options={{ tabBarIcon: tabIcon('list-outline'), tabBarBadge: pendingCount > 0 ? pendingCount : undefined }}
       />
-      <Tab.Screen name="Inventory" options={{ tabBarIcon: tabIcon('cube-outline') }}>
-        {() => <Tab.Screen name="Inventory" component={InventoryScreen} options={{ tabBarIcon: tabIcon('cube-outline') }} />}
-      </Tab.Screen>
+      <Tab.Screen name="Inventory" component={InventoryScreen} options={{ tabBarIcon: tabIcon('cube-outline') }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarIcon: tabIcon('person-outline') }} />
     </Tab.Navigator>
   );

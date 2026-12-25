@@ -34,6 +34,7 @@ interface DataValue {
   addReservation: (input: NewReservation) => Promise<void>;
   cancelReservation: (id: string) => Promise<void>;
   approveRequest: (id: string) => Promise<void>;
+  markReturned: (id: string) => Promise<void>;
   rejectRequest: (id: string, reason: string, details: string) => Promise<void>;
   saveEquipment: (item: Equipment, create: boolean) => Promise<void>;
 }
@@ -104,6 +105,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         addReservation: (input) => mutate('/reservations', 'POST', input),
         cancelReservation: (id) => mutate(`/reservations/${id}/cancel`, 'POST'),
         approveRequest: (id) => mutate(`/reservations/${id}/approve`, 'POST'),
+        markReturned: (id) => mutate(`/reservations/${id}/complete`, 'POST'),
         rejectRequest: (id, note, details) =>
           mutate(`/reservations/${id}/reject`, 'POST', { note, details }),
         saveEquipment: (item, create) =>

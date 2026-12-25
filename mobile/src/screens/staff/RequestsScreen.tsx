@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { colors, radius } from '../../theme';
 import { overlaps, useData } from '../../data/DataContext';
 import { Reservation } from '../../types';
@@ -14,6 +15,7 @@ const REASONS = [
 ];
 
 export default function RequestsScreen() {
+  const navigation = useNavigation<any>();
   const { equipment, reservations, approveRequest, rejectRequest, loading, error, refresh } = useData();
   const [tab, setTab] = useState<'pending' | 'handled'>('pending');
   const [rejecting, setRejecting] = useState<Reservation | null>(null);
@@ -85,6 +87,9 @@ export default function RequestsScreen() {
         <View style={styles.divider} />
         <Text style={styles.eqName}>{eq?.name}</Text>
         <Text style={styles.meta}>{eq?.category} · {eq?.lab}</Text>
+        <Pressable style={styles.histLink} onPress={() => navigation.navigate('Inventory', { search: r.equipmentId })} accessibilityRole="button">
+          <Text style={styles.histText}>Check in Inventory  ›</Text>
+        </Pressable>
         <Text style={styles.slot}>
           {formatDate(r.date)} · {formatRange(r.startHour, r.endHour)} ({duration(r.startHour, r.endHour)})
         </Text>
@@ -231,6 +236,11 @@ export default function RequestsScreen() {
 }
 
 const styles = StyleSheet.create({
+  histLink: {
+    alignSelf: 'flex-start', height: 28, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1,
+    borderColor: colors.primary, backgroundColor: '#ECFDF5', justifyContent: 'center', marginTop: 10,
+  },
+  histText: { fontSize: 11.5, fontWeight: '700', color: colors.primaryDark },
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 16 },
   title: { fontSize: 26, fontWeight: '700', color: colors.text },

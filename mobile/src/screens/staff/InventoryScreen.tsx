@@ -1,8 +1,8 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { colors, radius } from '../../theme';
 import { useData } from '../../data/DataContext';
@@ -27,10 +27,21 @@ function Chip({ label, active, onPress, right }: { label: string; active: boolea
 export default function InventoryScreen() {
   const { equipment, reservations, busySlots, loading, error, refresh, saveEquipment } = useData();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
+  const route = useRoute<any>();
   const now = bookingHour();
   const today = isoDate();
 
   const [query, setQuery] = useState('');
+  const [fromRequests, setFromRequests] = useState(false);
+  const incoming: string | undefined = route.params?.search;
+  useEffect(() => {
+    if (!incoming) return;
+    setQuery(incoming);
+    setFromRequests(true);
+    setLab(ALL_LABS);
+    setStatusFilter('All');
+    navigation.setParams({ search: undefined } as never);
+  }, [incoming]);
   const [focused, setFocused] = useState(false);
   const [lab, setLab] = useState(ALL_LABS);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
@@ -96,9 +107,12 @@ export default function InventoryScreen() {
       <Pressable
         style={styles.card}
         accessibilityRole="button"
-        onPress={() => navigation.navigate('EquipmentForm', { equipmentId: item.id })}
+        onPress={() => navigation.navigate('ItemHistory', { equipmentId: item.id })}
       >
-        <Text style={styles.cardCode}>{item.id} · {item.category.toUpperCase()}</Text>
+        <View style={styles.codeRow}>
+          <Text style={styles.cardCode}>{item.id} · {item.category.toUpperCase()}</Text>
+          <Text style={styles.historyHint}>History  ›</Text>
+        </View>
         <Text style={styles.cardName}>{item.name}</Text>
         <Text style={styles.cardMeta}>{item.lab} · {item.location}</Text>
 
@@ -150,7 +164,7 @@ export default function InventoryScreen() {
           <TextInput
             style={styles.searchInput}
             value={query}
-            onChangeText={setQuery}
+            onChangeText={(t) => { setQuery(t); setFromRequests(false); }}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             placeholder="Search inventory by name or ID"
@@ -158,11 +172,14 @@ export default function InventoryScreen() {
             autoCorrect={false}
           />
           {query !== '' && (
-            <Pressable onPress={() => setQuery('')} hitSlop={12} accessibilityLabel="Clear search">
+            <Pressable onPress={() => { setQuery(''); setFromRequests(false); }} hitSlop={12} accessibilityLabel="Clear search">
               <Ionicons name="close" size={20} color={colors.textMuted} />
             </Pressable>
           )}
         </View>
+        {fromRequests && query !== '' && (
+          <Text style={styles.fromReq}>{`${results.length} ${results.length === 1 ? 'result' : 'results'} · filtered from Requests`}</Text>
+        )}
       </View>
 
       <ScrollView
@@ -235,6 +252,9 @@ export default function InventoryScreen() {
 }
 
 const styles = StyleSheet.create({
+  codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  historyHint: { fontSize: 11.5, fontWeight: '600', color: colors.primaryDark },
+  fromReq: { fontSize: 11.5, fontWeight: '600', color: colors.textMuted, marginTop: 8 },
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 16 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },

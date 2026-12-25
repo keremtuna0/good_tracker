@@ -14,6 +14,7 @@ import EquipmentDetailScreen from '../screens/EquipmentDetailScreen';
 import RequestsScreen from '../screens/staff/RequestsScreen';
 import InventoryScreen from '../screens/staff/InventoryScreen';
 import EquipmentFormScreen from '../screens/staff/EquipmentFormScreen';
+import ItemHistoryScreen from '../screens/staff/ItemHistoryScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator<RootStackParams>();
@@ -72,6 +73,7 @@ function StaffRoot() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={StaffTabs} />
       <Stack.Screen name="EquipmentForm" component={EquipmentFormScreen} />
+      <Stack.Screen name="ItemHistory" component={ItemHistoryScreen} />
     </Stack.Navigator>
   );
 }
